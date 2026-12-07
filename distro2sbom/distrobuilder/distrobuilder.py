@@ -34,6 +34,10 @@ class DistroBuilder:
         res = subprocess.run(params, capture_output=True, text=True)
         return res.stdout.splitlines()
 
+    def format_cpe_component(self, component):
+        # CPE formatted strings do not permit whitespace and use backslash escaping for colons.
+        return re.sub(r"\s", "_", component).replace(":", "\\:")
+
     def format_supplier(self, supplier_info, include_email=True):
         # See https://stackoverflow.com/questions/1207457/convert-a-unicode-string-to-a-string-in-python-containing-extra-symbols
         # And convert byte object to a string
