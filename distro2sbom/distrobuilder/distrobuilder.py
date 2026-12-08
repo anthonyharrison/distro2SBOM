@@ -34,6 +34,40 @@ class DistroBuilder:
         res = subprocess.run(params, capture_output=True, text=True)
         return res.stdout.splitlines()
 
+    def format_cpe_component(self, component):
+        # CPE formatted strings do not permit whitespace. Hyphen, period and
+        # underscore are the only punctuation characters allowed unquoted.
+        # RPM metadata can contain backslash-escaped characters; preserve that
+        # quoting, except for whitespace where the escape becomes redundant.
+        quoted_punctuation = "!\"#$%&'()*+,/:;<=>?@[]^`{|}~"
+        formatted = []
+        index = 0
+        while index < len(component):
+            char = component[index]
+            if char.isspace():
+                formatted.append("_")
+                index += 1
+            elif char == "\\":
+                if index + 1 < len(component) and component[index + 1].isspace():
+                    formatted.append("_")
+                    index += 2
+                elif index + 1 < len(component) and component[index + 1] in quoted_punctuation + "\\":
+                    formatted.append("\\" + component[index + 1])
+                    index += 2
+                elif index + 1 < len(component) and component[index + 1] in "-._":
+                    formatted.append(component[index + 1])
+                    index += 2
+                else:
+                    formatted.append("\\\\")
+                    index += 1
+            elif char.isalnum() or char in "-._":
+                formatted.append(char)
+                index += 1
+            else:
+                formatted.append("\\" + char)
+                index += 1
+        return "".join(formatted)
+
     def format_supplier(self, supplier_info, include_email=True):
         # See https://stackoverflow.com/questions/1207457/convert-a-unicode-string-to-a-string-in-python-containing-extra-symbols
         # And convert byte object to a string
