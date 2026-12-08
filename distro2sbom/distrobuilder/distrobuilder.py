@@ -36,6 +36,8 @@ class DistroBuilder:
 
     def format_cpe_component(self, component):
         # CPE formatted strings do not permit whitespace and use backslash escaping for colons.
+        # RPM metadata can contain backslash-escaped whitespace; drop the now-redundant escape.
+        component = re.sub(r"\\(\s)", "_", component)
         return re.sub(r"\s", "_", component).replace(":", "\\:")
 
     def format_supplier(self, supplier_info, include_email=True):
