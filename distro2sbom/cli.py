@@ -12,6 +12,7 @@ from lib4sbom.data.document import SBOMDocument
 from lib4sbom.generator import SBOMGenerator
 from lib4sbom.sbom import SBOM
 
+from distro2sbom.distrobuilder.brewbuilder import BrewBuilder
 from distro2sbom.distrobuilder.dpkgbuilder import DpkgBuilder
 from distro2sbom.distrobuilder.freebsdbuilder import FreeBSDBuilder
 from distro2sbom.distrobuilder.rpmbuilder import RpmBuilder
@@ -21,7 +22,7 @@ from distro2sbom.version import VERSION
 # CLI processing
 
 # Required support applications for package metadata information
-required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew" : "brew"}
+required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew": "brew"}
 
 
 def inpath(binary):
@@ -50,12 +51,10 @@ def main(argv=None):
     app_name = "distro2sbom"
     parser = argparse.ArgumentParser(
         prog=app_name,
-        description=textwrap.dedent(
-            """
+        description=textwrap.dedent("""
             Distro2Sbom generates a Software Bill of Materials for the
             specified package or distribution.
-            """
-        ),
+            """),
     )
     input_group = parser.add_argument_group("Input")
     input_group.add_argument(
