@@ -220,10 +220,13 @@ class DpkgBuilder(DistroBuilder):
                 self.get_purl(package, version, self.get("Architecture"), self.distro)
             )
             if len(supplier) > 1:
-                component_supplier = self.format_supplier(supplier, include_email=False)
-                cpe_version = version.replace(":", "\\:")
+                component_supplier = self.format_cpe_component(
+                    self.format_supplier(supplier, include_email=False)
+                ).lower()
+                cpe_product = self.format_cpe_component(package)
+                cpe_version = self.format_cpe_component(version)
                 self.sbom_package.set_cpe(
-                    f"cpe:2.3:a:{component_supplier.replace(' ', '_').lower()}:{package}:{cpe_version}:*:*:*:*:*:*:*"
+                    f"cpe:2.3:a:{component_supplier}:{cpe_product}:{cpe_version}:*:*:*:*:*:*:*"
                 )
             # Store package data
             self.sbom_packages[
