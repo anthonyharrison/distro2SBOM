@@ -26,7 +26,8 @@ up for testing using different versions of Python.
 ## Usage
 
 ```
-usage: distro2sbom [-h] [--distro {rpm,deb,windows,freebsd,auto}] [-i INPUT_FILE] [-n NAME] [-r RELEASE] [-p PACKAGE] [-s] [--root ROOT] [--distro-namespace DISTRO_NAMESPACE]
+usage: distro2sbom [-h] [--distro {rpm,deb,windows,freebsd,apk,auto}] [-i INPUT_FILE] [-n NAME] [-r RELEASE] [-p PACKAGE] [-s] [--root ROOT] [--distro-namespace DISTRO_NAMESPACE]
+usage: distro2sbom [-h] [--distro {rpm,deb,windows,freebsd,brew,auto}] [-i INPUT_FILE] [-n NAME] [-r RELEASE] [-p PACKAGE] [-s] [--root ROOT] [--distro-namespace DISTRO_NAMESPACE]
                    [--product-type {application,framework,library,container,operating-system,device,firmware,file}] [--product-name PRODUCT_NAME] [--product-version PRODUCT_VERSION]
                    [--product-author PRODUCT_AUTHOR] [-d] [--sbom {spdx,cyclonedx}] [--format {tag,json,yaml}] [-o OUTPUT_FILE] [-V]
 
@@ -37,14 +38,15 @@ options:
   -V, --version         show program's version number and exit
 
 Input:
-  --distro {rpm,deb,windows,auto}
+  --distro {rpm,deb,windows,freebsd,apk,auto}
+  --distro {rpm,deb,windows,freebsd,brew,auto}
                         type of distribution (default: auto)
-  -i INPUT_FILE, --input-file INPUT_FILE
+  -i, --input-file INPUT_FILE
                         name of distribution file
-  -n NAME, --name NAME  name of distribution
-  -r RELEASE, --release RELEASE
+  -n, --name NAME       name of distribution
+  -r, --release RELEASE
                         release identity of distribution
-  -p PACKAGE, --package PACKAGE
+  -p, --package PACKAGE
                         identity of package within distribution
   -s, --system          generate SBOM for installed system
   --root ROOT           location of distribution packages
@@ -67,10 +69,10 @@ Output:
                         specify type of sbom to generate (default: spdx)
   --format {tag,json,yaml}
                         specify format of software bill of materials (sbom) (default: tag)
-  -o OUTPUT_FILE, --output-file OUTPUT_FILE
+  -o, --output-file OUTPUT_FILE
                         output filename (default: output to stdout)
 ```
-						
+
 ## Operation
 
 The `--distro` option is used to identify the type of distribution. The default option is auto which attempts to determine the type of distribution by searching for the
@@ -104,7 +106,7 @@ The `--input-file` option is used to provide a filename containing the list of p
     ```bash
     rpm -qa | sort > [filename.out]
     ```
-    
+
     Sample file contents
     ```console
   accountsservice-0.6.55-10.el9.x86_64
@@ -113,15 +115,15 @@ The `--input-file` option is used to provide a filename containing the list of p
   adcli-0.9.1-7.el9.x86_64
   adwaita-cursor-theme-40.1.1-3.el9.noarch
   adwaita-icon-theme-40.1.1-3.el9.noarch
-    ```  
+    ```
 
 - windows. The file used is the output of the following command
     ```powershell
     get-wmiobject -class win32_product | Out-file -filePath [filename.out]
     ```
-    
+
     Sample file contents
-    ```console 
+    ```console
   IdentifyingNumber : {....}
   Name              : Python 3.10.5 Utility Scripts (64-bit)
   Vendor            : Python Software Foundation
@@ -130,7 +132,7 @@ The `--input-file` option is used to provide a filename containing the list of p
 
     ```
 - freebsd
-  Sample of pkg info -a 
+  Sample of pkg info -a
   ```console
   py39-s3transfer-0.10.1         Amazon S3 Transfer Manager for Python
   py39-setuptools-63.1.0_1       Python packages installer
@@ -148,6 +150,158 @@ The `--input-file` option is used to provide a filename containing the list of p
   zstd-1.5.6                     Fast real-time compression algorithm
   ```
 
+- apk. The file used is the output of the following command
+    ```bash
+    apk list --installed > [filename.out]
+    ```
+
+    Sample file contents
+    ```console
+  alpine-baselayout-3.6.5-r0 x86_64 {alpine-baselayout} (GPL-2.0-only) [installed]
+  alpine-baselayout-data-3.6.5-r0 x86_64 {alpine-baselayout} (GPL-2.0-only) [installed]
+  alpine-keys-2.4-r1 x86_64 {alpine-keys} (MIT) [installed]
+  apk-tools-2.14.4-r1 x86_64 {apk-tools} (GPL-2.0-only) [installed]
+  busybox-1.36.1-r31 x86_64 {busybox} (GPL-2.0-only) [installed]
+  ca-certificates-bundle-20240705-r0 x86_64 {ca-certificates} (MPL-2.0 AND MIT) [installed]
+  musl-1.2.5-r3 x86_64 {musl} (MIT) [installed]
+    ```
+
+    The output of `apk info -v` is also accepted, although it only reports the name and
+    version of each package.
+
+- brew
+  Sample of `brew info --json=v2 --installed`
+  ```console
+  {
+  "formulae": [
+    {
+      "name": "ada-url",
+      "full_name": "ada-url",
+      "tap": "homebrew/core",
+      "oldnames": [],
+      "aliases": [],
+      "versioned_formulae": [],
+      "desc": "WHATWG-compliant and fast URL parser written in modern C++",
+      "license": "Apache-2.0 OR MIT",
+      "homepage": "https://ada-url.com",
+      "versions": {
+        "stable": "4.1.1",
+        "head": "HEAD",
+        "bottle": true
+      },
+      "urls": {
+        "stable": {
+          "url": "https://github.com/ada-url/ada/archive/refs/tags/v4.1.1.tar.gz",
+          "tag": null,
+          "revision": null,
+          "using": null,
+          "checksum": "ed818cfe260ec063e1f1d93fdafca4d158162ba515369bef085adc366a03a41c"
+        },
+        "head": {
+          "url": "https://github.com/ada-url/ada.git",
+          "branch": "main",
+          "using": null
+        }
+      },
+      "patches": [],
+      "local_patch_checksums": {},
+      "revision": 1,
+      "version_scheme": 0,
+      "compatibility_version": 2,
+      "autobump": true,
+      "no_autobump_message": null,
+      "skip_livecheck": false,
+      "bottle": {
+          "stable": {
+          "rebuild": 0,
+          "root_url": "https://ghcr.io/v2/homebrew/core",
+          "files": {
+            "arm64_golden_gate": {
+              "cellar": ":any",
+              "url": "https://ghcr.io/v2/homebrew/core/ada-url/blobs/sha256:34452472e0262e9289a7fdfaf7bf14733edd8bc4391a01c75c515e1f2dfe4e85",
+              "sha256": "34452472e0262e9289a7fdfaf7bf14733edd8bc4391a01c75c515e1f2dfe4e85"
+            }
+          }
+        }
+      },
+      "pour_bottle_only_if": null,
+      "keg_only": false,
+      "keg_only_reason": null,
+      "options": [],
+      "build_dependencies": [
+        "cmake",
+        "cxxopts"
+      ],
+      "dependencies": [
+        "fmt",
+        "simdutf"
+      ],
+      "test_dependencies": [],
+      "recommended_dependencies": [],
+      "optional_dependencies": [],
+      "no_linkage_dependencies": [],
+      "uses_from_macos": [
+        {
+          "python": "build"
+        }
+      ],
+      "uses_from_macos_bounds": [
+        {}
+      ],
+      "requirements": [],
+      "conflicts_with": [],
+      "conflicts_with_reasons": [],
+      "link_overwrite": [],
+      "caveats": null,
+      "installed": [
+        {
+          "sbom": "/opt/homebrew/Cellar/ada-url/4.0.0/sbom.spdx.json",
+          "version": "4.0.0",
+          "used_options": [],
+          "built_as_bottle": true,
+          "poured_from_bottle": true,
+          "time": 1787838441,
+          "runtime_dependencies": [
+            {
+              "full_name": "fmt",
+              "version": "12.2.0",
+              "revision": 0,
+              "bottle_rebuild": 0,
+              "pkg_version": "12.2.0",
+              "declared_directly": true
+            }
+          ],
+          "installed_on_request": false
+        }
+      ],
+      "linked_keg": "4.0.0",
+      "pinned": false,
+      "outdated": true,
+      "deprecated": false,
+      "deprecation_date": null,
+      "deprecation_reason": null,
+      "deprecation_replacement_formula": null,
+      "deprecation_replacement_cask": null,
+      "deprecate_args": null,
+      "disabled": false,
+      "disable_date": null,
+      "disable_reason": null,
+      "disable_replacement_formula": null,
+      "disable_replacement_cask": null,
+      "disable_args": null,
+      "post_install_steps": [],
+      "service": null,
+      "tap_git_head": "0e822ad536242c3c6ef1e5f57a3f680db0b06c11",
+      "ruby_source_path": "Formula/a/ada-url.rb",
+      "ruby_source_checksum": {
+        "sha256": "2cec676a7b0c3f07bb2c942458310db0cc219f18b6693e8be3fbfc451288609c"
+      }
+    },
+    {
+      ...
+    }
+  }
+  ```
 
 If the specified filename is not found, the tool will terminate.
 
@@ -157,7 +311,15 @@ This option is not supported if the `--distro` option is set to 'windows'.
 The `--system` option is used to generate an SBOM for all the applications installed on the system. Note that this option will take some time to complete as it is dependent on the number of installed applications.
 This option is not supported if the `--distro` option is set to 'windows'.
 
-The `--root` option is used to specify an alternative directory location for the installed packages. This option only applies for 'deb' distributions.
+The `--root` option is used to specify an alternative directory location for the installed packages. This option only applies for 'deb' and 'apk' distributions.
+
+For 'apk' distributions, the package metadata is read from the apk installed database (`lib/apk/db/installed`) rather than by running the `apk` application.
+An SBOM can therefore be generated for an Alpine distribution which is installed at another location, such as an unpacked container image, without the
+`apk` application being available.
+
+```bash
+distro2sbom --distro apk --system --root <path to distribution> --sbom cyclonedx --format json --output-file <distrooutfile>
+```
 
 The `--distro-namespace` option is used to specify a namespace to be included in the generated [PURL](https://github.com/package-url/purl-spec) identifiers for the packages. This is mandatory if the `--input-file` option is specified.
 
@@ -241,6 +403,9 @@ The `--package` option is not supported if the `--distro` option is set to 'wind
 
 Whilst [PURL](https://github.com/package-url/purl-spec) and [CPE](https://nvd.nist.gov/products/cpe) references are automatically generated for components, the accuracy
 of such references cannot be guaranteed as they are dependent on the validity of the data associated with the component.
+
+CPE references are not generated for 'apk' distributions. The maintainer of an Alpine package is an individual rather than the vendor of the software, so a CPE
+derived from the package metadata would not match the references published for the component.
 
 ## Feedback and Contributions
 

@@ -12,6 +12,8 @@ from lib4sbom.data.document import SBOMDocument
 from lib4sbom.generator import SBOMGenerator
 from lib4sbom.sbom import SBOM
 
+from distro2sbom.distrobuilder.apkbuilder import ApkBuilder
+from distro2sbom.distrobuilder.brewbuilder import BrewBuilder
 from distro2sbom.distrobuilder.dpkgbuilder import DpkgBuilder
 from distro2sbom.distrobuilder.freebsdbuilder import FreeBSDBuilder
 from distro2sbom.distrobuilder.rpmbuilder import RpmBuilder
@@ -21,7 +23,13 @@ from distro2sbom.version import VERSION
 # CLI processing
 
 # Required support applications for package metadata information
-required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew" : "brew"}
+required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "apk": "apk"}
+
+# Distributions for which package metadata is obtained without running a
+# support application. These are able to report on a distribution which is
+# installed at an alternative location (specified using the --root option).
+self_contained = ["apk"]
+required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew": "brew"}
 
 
 def inpath(binary):
@@ -50,18 +58,17 @@ def main(argv=None):
     app_name = "distro2sbom"
     parser = argparse.ArgumentParser(
         prog=app_name,
-        description=textwrap.dedent(
-            """
+        description=textwrap.dedent("""
             Distro2Sbom generates a Software Bill of Materials for the
             specified package or distribution.
-            """
-        ),
+            """),
     )
     input_group = parser.add_argument_group("Input")
     input_group.add_argument(
         "--distro",
         action="store",
         default="auto",
+        choices=["rpm", "deb", "windows", "freebsd", "apk", "auto"],
         choices=["rpm", "deb", "windows", "freebsd", "brew", "auto"],
         help="type of distribution (default: auto)",
     )
@@ -259,7 +266,11 @@ def main(argv=None):
     else:
         distro_type = args["distro"]
         # Check required application available to produce package level SBOM
-        if args["package"] > "" and not inpath(required_apps[distro_type]):
+        if (
+            args["package"] > ""
+            and distro_type not in self_contained
+            and not inpath(required_apps[distro_type])
+        ):
             print(
                 "[ERROR] Unable to produce package information for specified distribution."
             )
@@ -284,6 +295,14 @@ def main(argv=None):
         sbom_build = WindowsBuilder(args["name"], args["release"], args["debug"])
     elif distro_type == "freebsd":
         sbom_build = FreeBSDBuilder(args["name"], args["release"], args["debug"])
+    elif distro_type == "apk":
+        sbom_build = ApkBuilder(
+            args["name"],
+            args["release"],
+            args["debug"],
+            root=args["root"],
+            namespace=args["distro_namespace"],
+        )
     elif distro_type == "brew":
         sbom_build = BrewBuilder(args["name"], args["release"], args["debug"])
 

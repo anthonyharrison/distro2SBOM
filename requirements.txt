@@ -1,1 +1,1 @@
-lib4sbom >= 0.7.2
+lib4sbom >= 0.11.2

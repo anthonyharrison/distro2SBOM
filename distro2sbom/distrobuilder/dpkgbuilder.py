@@ -306,18 +306,22 @@ class DpkgBuilder(DistroBuilder):
     def process_recommends(self):
         # Add additional dependencies if recommended packages are installed
         for package, extra_packages in self.recommends.items():
-            extra_dependent_packages = extra_packages.replace("|",",")
+            extra_dependent_packages = extra_packages.replace("|", ",")
             for r in extra_dependent_packages.split(","):
                 # Remove any version string information
                 dependency = r.strip().split(" ")[0].replace(":any", "")
                 if self.debug:
-                    print (f"Check if {dependency} included. {dependency in self.distro_packages}")
+                    print(
+                        f"Check if {dependency} included. {dependency in self.distro_packages}"
+                    )
                 # if dependency installed, then add extra relationship
                 if dependency in self.distro_packages:
                     if self.debug:
-                        print (f"Add relationship from {package} to {dependency}")
+                        print(f"Add relationship from {package} to {dependency}")
                     self.sbom_relationship.initialise()
                     self.sbom_relationship.set_relationship(
                         package.lower(), "DEPENDS_ON", dependency
                     )
-                    self.sbom_relationships.append(self.sbom_relationship.get_relationship())
+                    self.sbom_relationships.append(
+                        self.sbom_relationship.get_relationship()
+                    )
