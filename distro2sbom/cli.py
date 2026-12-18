@@ -13,6 +13,7 @@ from lib4sbom.generator import SBOMGenerator
 from lib4sbom.sbom import SBOM
 
 from distro2sbom.distrobuilder.apkbuilder import ApkBuilder
+from distro2sbom.distrobuilder.brewbuilder import BrewBuilder
 from distro2sbom.distrobuilder.dpkgbuilder import DpkgBuilder
 from distro2sbom.distrobuilder.freebsdbuilder import FreeBSDBuilder
 from distro2sbom.distrobuilder.rpmbuilder import RpmBuilder
@@ -28,6 +29,7 @@ required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "apk": "apk"}
 # support application. These are able to report on a distribution which is
 # installed at an alternative location (specified using the --root option).
 self_contained = ["apk"]
+required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew": "brew"}
 
 
 def inpath(binary):
@@ -56,12 +58,10 @@ def main(argv=None):
     app_name = "distro2sbom"
     parser = argparse.ArgumentParser(
         prog=app_name,
-        description=textwrap.dedent(
-            """
+        description=textwrap.dedent("""
             Distro2Sbom generates a Software Bill of Materials for the
             specified package or distribution.
-            """
-        ),
+            """),
     )
     input_group = parser.add_argument_group("Input")
     input_group.add_argument(
@@ -69,6 +69,7 @@ def main(argv=None):
         action="store",
         default="auto",
         choices=["rpm", "deb", "windows", "freebsd", "apk", "auto"],
+        choices=["rpm", "deb", "windows", "freebsd", "brew", "auto"],
         help="type of distribution (default: auto)",
     )
     input_group.add_argument(
@@ -302,6 +303,8 @@ def main(argv=None):
             root=args["root"],
             namespace=args["distro_namespace"],
         )
+    elif distro_type == "brew":
+        sbom_build = BrewBuilder(args["name"], args["release"], args["debug"])
 
     if args["input_file"] != "":
         # Check file exists
