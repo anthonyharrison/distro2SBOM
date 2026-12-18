@@ -22,14 +22,11 @@ from distro2sbom.version import VERSION
 
 # CLI processing
 
-# Required support applications for package metadata information
-required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "apk": "apk"}
-
 # Distributions for which package metadata is obtained without running a
 # support application. These are able to report on a distribution which is
 # installed at an alternative location (specified using the --root option).
 self_contained = ["apk"]
-required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew": "brew"}
+required_apps = {"deb": "dpkg", "rpm": "yum", "freebsd": "pkg", "brew": "brew",  "apk": "apk"}
 
 
 def inpath(binary):
@@ -68,8 +65,7 @@ def main(argv=None):
         "--distro",
         action="store",
         default="auto",
-        choices=["rpm", "deb", "windows", "freebsd", "apk", "auto"],
-        choices=["rpm", "deb", "windows", "freebsd", "brew", "auto"],
+        choices=["rpm", "deb", "windows", "freebsd", "apk", "brew", "auto"],
         help="type of distribution (default: auto)",
     )
     input_group.add_argument(

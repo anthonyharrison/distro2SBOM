@@ -26,8 +26,7 @@ up for testing using different versions of Python.
 ## Usage
 
 ```
-usage: distro2sbom [-h] [--distro {rpm,deb,windows,freebsd,apk,auto}] [-i INPUT_FILE] [-n NAME] [-r RELEASE] [-p PACKAGE] [-s] [--root ROOT] [--distro-namespace DISTRO_NAMESPACE]
-usage: distro2sbom [-h] [--distro {rpm,deb,windows,freebsd,brew,auto}] [-i INPUT_FILE] [-n NAME] [-r RELEASE] [-p PACKAGE] [-s] [--root ROOT] [--distro-namespace DISTRO_NAMESPACE]
+usage: distro2sbom [-h] [--distro {rpm,deb,windows,freebsd,apk,brew,auto}] [-i INPUT_FILE] [-n NAME] [-r RELEASE] [-p PACKAGE] [-s] [--root ROOT] [--distro-namespace DISTRO_NAMESPACE]
                    [--product-type {application,framework,library,container,operating-system,device,firmware,file}] [--product-name PRODUCT_NAME] [--product-version PRODUCT_VERSION]
                    [--product-author PRODUCT_AUTHOR] [-d] [--sbom {spdx,cyclonedx}] [--format {tag,json,yaml}] [-o OUTPUT_FILE] [-V]
 
@@ -313,9 +312,7 @@ This option is not supported if the `--distro` option is set to 'windows'.
 
 The `--root` option is used to specify an alternative directory location for the installed packages. This option only applies for 'deb' and 'apk' distributions.
 
-For 'apk' distributions, the package metadata is read from the apk installed database (`lib/apk/db/installed`) rather than by running the `apk` application.
-An SBOM can therefore be generated for an Alpine distribution which is installed at another location, such as an unpacked container image, without the
-`apk` application being available.
+For 'apk' distributions, the package metadata is read from the apk installed database (`lib/apk/db/installed`) rather than by running the `apk` application. An SBOM can therefore be generated for an Alpine distribution which is installed at another location, such as an unpacked container image, without the `apk` application being available.
 
 ```bash
 distro2sbom --distro apk --system --root <path to distribution> --sbom cyclonedx --format json --output-file <distrooutfile>
